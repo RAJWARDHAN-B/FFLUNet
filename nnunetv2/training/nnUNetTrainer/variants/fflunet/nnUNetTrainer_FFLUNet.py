@@ -19,11 +19,12 @@ from nnunetv2.utilities.plans_handling.plans_handler import (
 )
 
 class FFLUNet(nn.Module):
-    def __init__(self, in_channels, out_channels):
+    def __init__(self, in_channels, out_channels, deep_supervision=False):
         super().__init__()
 
         self.in_channels = in_channels
         self.out_channels = out_channels
+        self.deep_supervision = deep_supervision
 
         self.input = Input(in_channels, 32)
 
@@ -56,7 +57,12 @@ class FFLUNet(nn.Module):
         self.w2 = nn.Parameter(torch.rand(2), requires_grad=True)
         self.w1 = nn.Parameter(torch.rand(2), requires_grad=True)
 
-        self.output = Output(32, out_channels)
+        if self.deep_supervision:
+            self.output3 = Output(128, out_channels)
+            self.output2 = Output(64, out_channels)
+            self.output1 = Output(32, out_channels)
+        else:
+            self.output = Output(32, out_channels)
 
     def forward(self, x):
         x = self.input(x)
@@ -79,13 +85,15 @@ class FFLUNet(nn.Module):
         w1 = nnfx.softmax(self.w1, dim=0)
 
         x = w4[0] * self.u4(x) + w4[1] * self.s4(x4)
-        x = w3[0] * self.u3(x) + w3[1] * self.s3(x3)
-        x = w2[0] * self.u2(x) + w2[1] * self.s2(x2)
-        x = w1[0] * self.u1(x) + w1[1] * self.s1(x1)
+        x = x3 = w3[0] * self.u3(x) + w3[1] * self.s3(x3)
+        x = x2 = w2[0] * self.u2(x) + w2[1] * self.s2(x2)
+        x = x1 = w1[0] * self.u1(x) + w1[1] * self.s1(x1)
        
-
-        x = self.output(x)
-        return x
+        if self.deep_supervision:
+            return [self.output1(x1), self.output2(x2), self.output3(x3)]
+        else:
+            x = self.output(x)
+            return x
 
 
 class nnUNetTrainer_FFLUNet(nnUNetTrainerNoDeepSupervision):
@@ -102,4 +110,24 @@ class nnUNetTrainer_FFLUNet(nnUNetTrainerNoDeepSupervision):
         return FFLUNet(
             in_channels=num_input_channels,
             out_channels=num_op_channels,
+            deep_supervision=False,
+        )
+
+from nnunetv2.training.nnUNetTrainer.nnUNetTrainer import nnUNetTrainer
+
+class nnUNetTrainer_FFLUNetDS(nnUNetTrainer):
+    @staticmethod
+    def build_network_architecture(
+        plans_manager: PlansManager,
+        dataset_json,
+        configuration_manager: ConfigurationManager,
+        num_input_channels,
+        enable_deep_supervision: bool = True,
+    ) -> nn.Module:
+        label_manager = plans_manager.get_label_manager(dataset_json)
+        num_op_channels = label_manager.num_segmentation_heads
+        return FFLUNet(
+            in_channels=num_input_channels,
+            out_channels=num_op_channels,
+            deep_supervision=True,
         )

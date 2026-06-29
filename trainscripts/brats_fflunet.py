@@ -355,7 +355,7 @@ print("Patched successfully!")
 
 !ls /content/nnunet_workspace/nnUNet_preprocessed/Dataset001_BraTS2020/nnUNetPlans_3d_fullres | head
 
-!nnUNetv2_train 1 3d_fullres 0 -tr nnUNetTrainer_FFLUNet
+!nnUNetv2_train 1 3d_fullres 0 -tr nnUNetTrainer_FFLUNetDS
 
 !ls /content/nnunet_workspace/nnUNet_raw/Dataset001_BraTS2020/imagesTr | head
 
@@ -377,7 +377,7 @@ print("Updated dataset.json")
 
 
 
-!nnUNetv2_train 1 3d_fullres 0
+!nnUNetv2_train 1 3d_fullres 0 -tr nnUNetTrainer_FFLUNetDS
 
 import inspect
 import nnunetv2.training.nnUNetTrainer.nnUNetTrainer as trainer_module
@@ -578,5 +578,5 @@ os.environ["nnUNet_results"]="/kaggle/working/nnUNet_results"
 
 !nnUNetv2_plan_and_preprocess -d 1 --verify_dataset_integrity
 
-!nnUNetv2_train 1 3d_fullres 0
+!nnUNetv2_train 1 3d_fullres 0 -tr nnUNetTrainer_FFLUNetDS
 
