@@ -3,8 +3,22 @@
 # 1. Install dependencies and clone FFLUNet
 !pip install -q kagglehub nnunetv2 SimpleITK nibabel
 !git clone https://github.com/Dutta-SD/FFLUNet.git
-# %cd FFLUNet
+%cd FFLUNet
 !pip install -e .
+
+# # 1. Clear any prior broken clones and update numpy to satisfy numba requirements
+# !rm -rf FFLUNet
+# !pip install -q "numpy<2.1,>=1.22"
+
+# # 2. Install primary prerequisite libraries
+# !pip install -q kagglehub nnunetv2 SimpleITK nibabel
+
+# # 3. Clone the repo and properly navigate inside it before installing
+# !git clone https://github.com/Dutta-SD/FFLUNet.git
+# %cd FFLUNet
+
+# # 4. Install FFLUNet in editable mode
+# !pip install -e .
 
 # 2. Download BraTS Dataset
 import kagglehub
@@ -59,16 +73,16 @@ for p in tqdm(patients):
         continue
 
     case_id = f"BraTS_{valid_cases:03d}"
-    shutil.copy(flair, os.path.join(imagesTr, f"{case_id}_0000.nii.gz"))
-    shutil.copy(t1, os.path.join(imagesTr, f"{case_id}_0001.nii.gz"))
-    shutil.copy(t1ce, os.path.join(imagesTr, f"{case_id}_0002.nii.gz"))
-    shutil.copy(t2, os.path.join(imagesTr, f"{case_id}_0003.nii.gz"))
+    shutil.copy(flair, os.path.join(imagesTr, f"{case_id}_0000.nii"))
+    shutil.copy(t1, os.path.join(imagesTr, f"{case_id}_0001.nii"))
+    shutil.copy(t1ce, os.path.join(imagesTr, f"{case_id}_0002.nii"))
+    shutil.copy(t2, os.path.join(imagesTr, f"{case_id}_0003.nii"))
 
     img = nib.load(seg)
     mask = img.get_fdata()
     mask = np.where(mask == 4, 3, mask).astype(np.uint8)
     corrected = nib.Nifti1Image(mask, img.affine, img.header)
-    nib.save(corrected, os.path.join(labelsTr, f"{case_id}.nii.gz"))
+    nib.save(corrected, os.path.join(labelsTr, f"{case_id}.nii"))
     valid_cases += 1
 
 dataset_json = {
@@ -76,7 +90,7 @@ dataset_json = {
     "channel_names": {"0": "FLAIR", "1": "T1", "2": "T1ce", "3": "T2"},
     "labels": {"background": 0, "necrotic": 1, "edema": 2, "enhancing": 3},
     "numTraining": valid_cases,
-    "file_ending": ".nii.gz",
+    "file_ending": ".nii",
     "overwrite_image_reader_writer": "NibabelIO"
 }
 with open(os.path.join(base, "dataset.json"), "w") as f:
