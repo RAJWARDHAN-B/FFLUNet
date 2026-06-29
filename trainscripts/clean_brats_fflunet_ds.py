@@ -6,6 +6,10 @@
 # %cd FFLUNet
 !pip install -e .
 
+# Notice the -b flag specifying the branch name!
+# !git clone -b add-deep-supervision https://github.com/RAJWARDHAN-B/FFLUNet.git
+
+
 # 2. Download BraTS Dataset
 import kagglehub
 path = kagglehub.dataset_download("awsaf49/brats20-dataset-training-validation")
