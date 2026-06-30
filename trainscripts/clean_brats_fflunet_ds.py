@@ -2,8 +2,8 @@
 
 # 1. Install dependencies and clone FFLUNet
 !pip install -q kagglehub nnunetv2 SimpleITK nibabel
-!git clone https://github.com/Dutta-SD/FFLUNet.git
-# %cd FFLUNet
+!git clone -b add-deep-supervision https://github.com/RAJWARDHAN-B/FFLUNet.git
+%cd FFLUNet
 !pip install -e .
 
 # Notice the -b flag specifying the branch name!
@@ -108,3 +108,6 @@ if polylr_path.exists():
 
 # 7. Train Model (FFLUNet with Deep Supervision)
 !nnUNetv2_train 1 3d_fullres 0 -tr nnUNetTrainer_FFLUNetDS
+
+# 8. Train Model (Standard FFLUNet - for comparison)
+!nnUNetv2_train 1 3d_fullres 0 -tr nnUNetTrainer_FFLUNet
